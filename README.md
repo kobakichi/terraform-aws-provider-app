@@ -1,58 +1,93 @@
+<div align="center">
+
 # Terraform AWS Provider Watcher (React + Vite)
 
-Terraform AWS Provider のGitHub Releasesを定期的に参照し、直近N日間に公開されたリリースから以下のセクションを抽出・表示するシングルページアプリです。
+[![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node](https://img.shields.io/badge/Node-%3E%3D18-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Chakra UI](https://img.shields.io/badge/Chakra%20UI-319795?logo=chakraui&logoColor=white)](https://chakra-ui.com/)
+[![TanStack Query](https://img.shields.io/badge/TanStack%20Query-FF4154?logo=reactquery&logoColor=white)](https://tanstack.com/query/latest)
+[![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![date-fns](https://img.shields.io/badge/date--fns-3.x-770C56)](https://date-fns.org/)
 
-- FEATURES: 新機能
-- ENHANCEMENTS: 機能改善（= 更新された機能）
-- BUG FIXES: 不具合修正
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkobakichi%2Fterraform-aws-provider-app&project-name=terraform-aws-provider-app&repository-name=terraform-aws-provider-app&framework=vite&build-command=npm%20run%20build&output-directory=dist)
 
-## 技術スタック
+<br/>
+
+<p><em>A tiny dashboard that fetches recent releases of <code>hashicorp/terraform-provider-aws</code>, parses the release notes, and presents the changes for the last N days (defaults to 7).</em></p>
+
+</div>
+
+## Table of Contents
+- Overview
+- Features
+- Tech Stack
+- Quick Start
+- Build
+- Deploy to Vercel
+- Configuration
+- How It Works
+- Troubleshooting
+
+## Overview
+This single-page app periodically queries the GitHub Releases API for the Terraform AWS Provider and extracts key sections from the release notes to help you scan changes at a glance.
+
+## Features
+- Time window: shows releases published within the last 7 days.
+- One-click refresh to get the latest results on demand.
+- Copies the current view as Markdown for easy sharing.
+- Subtle starfield background — dark theme by default.
+
+## Tech Stack
 - Vite + React 18 + TypeScript
-- Chakra UI (UIコンポーネント)
-- TanStack Query (取得・キャッシュ・自動再取得)
-- date-fns (日付整形)
+- Chakra UI for the component library
+- TanStack Query for fetching/caching/auto-refetch
+- date-fns for date formatting
+- three.js for the animated background
 
-## 使い方
-1. Node.js 18 以上を用意します。
-2. 依存関係をインストールします。
-   ```bash
-   npm i
-   ```
-3. 開発サーバーを起動します。
-   ```bash
-   npm run dev
-   ```
-4. ブラウザで表示されたURL(通常 http://localhost:5173) を開きます。
+## Quick Start
+1) Install Node.js 18 or later.
+2) Install dependencies:
+```bash
+npm install
+```
+3) Start the dev server and open the suggested URL (usually http://localhost:5173):
+```bash
+npm run dev
+```
 
-## GitHub APIとレート制限について
-- データは GitHub Releases API (`hashicorp/terraform-provider-aws`) から取得します。
-- 本アプリは匿名アクセスのみで動作します（トークン入力UIはありません）。
-- 匿名アクセスにはレート制限（概ね 60 req/hour/IP）があるため、長時間の自動更新や頻繁な再取得では上限に達する場合があります。
-  - その場合は時間を置いて再試行するか、自動更新間隔を長めに設定してください。
+## Build
+Create a production build into `dist/`:
+```bash
+npm run build
+```
+You can preview it locally:
+```bash
+npm run preview -- --port 5173
+```
 
-## 画面の主な機能
-- 期間固定: 直近7日間のリリースを取得・表示。
-- 今すぐ再取得: ワンクリックで最新化。
-- Markdownでコピー: 現在表示中の結果をMarkdownとしてクリップボードにコピー。
- - 背景: 暗めの星空アニメーション（常時ダーク背景、テーマ切替なし）。
+## Deploy to Vercel
+- Click “Deploy with Vercel” above, or import your Git repository on the Vercel dashboard.
+- Recommended settings:
+  - Install Command: `npm install`
+  - Build Command: `npm run build`
+  - Output Directory: `dist`
 
-## 実装の仕組み
-- `src/api/github.ts`: Releases APIを呼び出し、`published_at >= (今日 - 7日)` のリリースに絞り込みます。
-- `src/parser/releaseParser.ts`: リリース本文(Release Notes)から `FEATURES / ENHANCEMENTS / BUG FIXES / BREAKING CHANGES / NOTES` セクションを抽出します。
-- `src/components/*`: 結果一覧、Markdown出力UI。
+If you use client-side routing later, add a `vercel.json` rewrite to serve `index.html` for all routes.
 
-## ビルド/デプロイ
-- 本番ビルド: `npm run build`
-- 生成物は `dist/` に出力されるため、任意の静的ホスティング（GitHub Pages等）に配置できます。
+## Configuration
+- Target repository: update `AWS_PROVIDER_REPO` in `src/api/github.ts:4` if you want to watch a different repo.
+- Time window: adjust the constant `DAYS` in `src/App.tsx:20` (default: 7).
 
-## 注意事項
-- リリースノートの記法は基本的に安定していますが、将来的なフォーマット変更により一部の項目が「未分類」になる可能性があります。その場合はパーサ(`releaseParser.ts`)の正規表現を調整してください。
-- 機能分類（ENHANCEMENTS=更新、BUG FIXES=修正）の日本語表記は説明上の便宜であり、公式の和訳ではありません。
+## How It Works
+- `src/api/github.ts`: Calls the GitHub Releases API and filters by `published_at >= (today - N days)`.
+- `src/parser/releaseParser.ts`: Parses the release notes and extracts `FEATURES / ENHANCEMENTS / BUG FIXES / BREAKING CHANGES / NOTES` sections.
+- `src/components/*`: UI components and Markdown copy.
 
-## カスタマイズ例
-- 監視対象リポジトリの変更: `src/api/github.ts` の `AWS_PROVIDER_REPO` を変更。
-- デフォルト自動更新間隔: `src/App.tsx` の `autoRefreshMs` 既定値を変更。
-- 追加のセクション抽出: `releaseParser.ts` に項目を追加。
+## Troubleshooting
+- GitHub rate limiting: unauthenticated calls are limited (roughly 60 req/hour per IP). If you hit the limit, wait a bit and try again, or reduce refresh frequency.
+- Node version: ensure you are running Node 18+ if builds fail.
 
 ---
-このプロジェクトはクライアントサイドのみで動作します。サーバーレス関数やDBは不要です。
+This project is fully client-side. No server or database is required.
